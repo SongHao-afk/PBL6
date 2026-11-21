@@ -1,0 +1,34 @@
+import '../entity/prediction_result.dart';
+import '../entity/scan_job.dart';
+import '../entity/server_status.dart';
+import '../repository/phishing_repository.dart';
+
+class PredictUrlUseCase {
+  const PredictUrlUseCase(this.repository);
+  final PhishingRepository repository;
+  Future<PredictionResult> call(String url) => repository.predict(url);
+}
+
+class StartScanUseCase {
+  const StartScanUseCase(this.repository);
+  final PhishingRepository repository;
+  Future<ScanJob> call(String url) => repository.start(url);
+}
+
+class GetScanStatusUseCase {
+  const GetScanStatusUseCase(this.repository);
+  final PhishingRepository repository;
+  Future<ScanJob> call(String id) => repository.status(id);
+}
+
+class CheckServerHealthUseCase {
+  const CheckServerHealthUseCase(this.repository);
+  final PhishingRepository repository;
+  Future<ServerStatus> call() => repository.health();
+}
+
+class GetModelInfoUseCase {
+  const GetModelInfoUseCase(this.repository);
+  final PhishingRepository repository;
+  Future<ModelInfo> call() => repository.model();
+}

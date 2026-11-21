@@ -1,0 +1,53 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_pbl6/src/core/network/dio_client.dart';
+import 'package:flutter_pbl6/src/module/phishing/data/api/phishing_api.dart';
+import 'package:flutter_pbl6/src/module/phishing/data/datasource/phishing_remote_data_source.dart';
+import 'package:flutter_pbl6/src/module/phishing/data/repository/phishing_repository_impl.dart';
+import 'package:flutter_pbl6/src/module/phishing/domain/entity/scan_job.dart';
+
+// Opt in only. This uses real weights and visits example.org on the backend.
+void main() {
+  const live = bool.fromEnvironment('RUN_LIVE_UPIG');
+  test(
+    'real checkpoint: health, model, Quick Scan and Full Scan',
+    () async {
+      const url = String.fromEnvironment(
+        'LIVE_API_URL',
+        defaultValue: 'http://127.0.0.1:8017',
+      );
+      final dio = createDio(url);
+      addTearDown(() => dio.close(force: true));
+      final repo = PhishingRepositoryImpl(
+        PhishingRemoteDataSource(PhishingApi(dio)),
+      );
+      final health = await repo.health();
+      expect(health.modelLoaded, isTrue, reason: health.modelError);
+      final model = await repo.model();
+      expect(model.ready, isTrue);
+      final quick = await repo.predict('https://example.org');
+      expect(quick.probability, inInclusiveRange(0, 1));
+      expect(quick.threshold, model.thresholds[quick.mode.wire]);
+      expect(quick.features.html, isFalse);
+      var job = await repo.start('https://example.org');
+      final deadline = DateTime.now().add(const Duration(minutes: 3));
+      while (job.status == JobStatus.queued ||
+          job.status == JobStatus.running) {
+        if (DateTime.now().isAfter(deadline)) {
+          fail('Live scan exceeded deadline');
+        }
+        await Future<void>.delayed(const Duration(seconds: 2));
+        job = await repo.status(job.id);
+      }
+      expect(job.status, JobStatus.completed, reason: job.error);
+      expect(job.result, isNotNull);
+      expect(job.result!.threshold, model.thresholds[job.result!.mode.wire]);
+      // Diagnostic evidence of genuine responses, only for the public test URL.
+      // ignore: avoid_print
+      print(
+        'LIVE U-PIG epoch=${model.epoch} device=${model.device}; quick=${quick.label.wire} p=${quick.probability} threshold=${quick.threshold}; full=${job.result!.label.wire} p=${job.result!.probability} mode=${job.result!.mode.wire} threshold=${job.result!.threshold}; capture=${job.result!.htmlStatus}/${job.result!.screenshotStatus}',
+      );
+    },
+    skip: !live,
+    timeout: const Timeout(Duration(minutes: 4)),
+  );
+}

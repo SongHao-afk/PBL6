@@ -1,0 +1,27 @@
+name: flutter_pbl6
+description: "U-PIG multimodal phishing detection client."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  dio: ^5.9.0
+  get_it: ^8.2.0
+  shared_preferences: ^2.5.3
+  http_parser: ^4.1.2
+  flutter_dotenv: ^6.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env
