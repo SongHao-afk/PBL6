@@ -1,3 +1,5 @@
+import 'brand_analysis.dart';
+
 enum PredictionLabel {
   phishing('PHISHING'),
   benign('BENIGN');
@@ -52,6 +54,7 @@ class PredictionResult {
     this.screenshotStatus = 'UNKNOWN',
     this.crawlAttempts = 0,
     this.warning,
+    this.brandAnalysis,
   });
   final String url;
   final PredictionLabel label;
@@ -66,4 +69,5 @@ class PredictionResult {
   final String screenshotStatus;
   final int crawlAttempts;
   final String? warning;
+  final BrandAnalysis? brandAnalysis;
 }

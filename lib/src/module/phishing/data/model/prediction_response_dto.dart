@@ -1,5 +1,6 @@
 import '../../domain/entity/prediction_result.dart';
 import 'json_reader.dart';
+import 'brand_analysis_dto.dart';
 
 class PredictionResponseDto {
   const PredictionResponseDto(this._value);
@@ -28,6 +29,7 @@ class PredictionResponseDto {
             JsonReader.optionalString(json['screenshot_status']) ?? 'UNKNOWN',
         crawlAttempts: JsonReader.integer(json['crawl_attempts'] ?? 0),
         warning: JsonReader.optionalString(json['warning']),
+        brandAnalysis: BrandAnalysisDto.parse(json['brand_analysis']),
       ),
     );
   }
@@ -50,5 +52,6 @@ class PredictionResponseDto {
     'screenshot_status': _value.screenshotStatus,
     'crawl_attempts': _value.crawlAttempts,
     'warning': _value.warning,
+    'brand_analysis': BrandAnalysisDto.toJson(_value.brandAnalysis),
   };
 }

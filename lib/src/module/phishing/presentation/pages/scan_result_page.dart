@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../../common/widgets/surface_card.dart';
 import '../../domain/entity/prediction_result.dart';
 import '../widgets/prediction_result_card.dart';
+import '../widgets/brand_analysis_card.dart';
 import '../widgets/scan_features_card.dart';
 import 'scan_detail_page.dart';
 
@@ -35,6 +36,8 @@ class ScanResultPage extends StatelessWidget {
             subtitle: 'Your website risk assessment from U-PIG.',
           ),
           PredictionResultCard(result: result),
+          const SizedBox(height: 20),
+          BrandAnalysisCard(result: result),
           const SizedBox(height: 20),
           if (type == ScanType.full && result.mode != AnalysisMode.full) ...[
             SurfaceCard(

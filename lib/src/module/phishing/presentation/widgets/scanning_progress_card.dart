@@ -37,7 +37,7 @@ class ScanningProgressCard extends StatelessWidget {
         Text(
           state.phase == ScanPhase.queued
               ? 'Waiting for a worker. Progress will update when the server begins.'
-              : 'Waiting for the server response. Some websites block HTML or browser capture.',
+              : 'Đang phân tích website và tra cứu thương hiệu để bổ sung thông tin cho kết quả U-PIG; quá trình này có thể mất vài phút.',
           style: const TextStyle(fontSize: 12, height: 1.5),
         ),
         const SizedBox(height: 12),

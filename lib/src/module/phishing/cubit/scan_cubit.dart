@@ -19,7 +19,7 @@ class ScanCubit extends Cubit<ScanState> {
     required GetScanStatusUseCase status,
     required SaveScanHistoryUseCase save,
     this.pollInterval = const Duration(seconds: 2),
-    this.totalTimeout = const Duration(minutes: 3),
+    this.totalTimeout = const Duration(minutes: 5),
   }) : _start = start,
        _status = status,
        _save = save,
