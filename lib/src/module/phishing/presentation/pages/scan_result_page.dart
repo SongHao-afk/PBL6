@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../common/widgets/surface_card.dart';
+import '../../../../core/di/injection.dart';
+import '../../domain/usecase/scan_usecases.dart';
 import '../../domain/entity/prediction_result.dart';
 import '../widgets/prediction_result_card.dart';
 import '../widgets/brand_analysis_card.dart';
+import '../widgets/captured_screenshot_card.dart';
+import '../widgets/explanation_card.dart';
 import '../widgets/scan_features_card.dart';
 import 'scan_detail_page.dart';
 
@@ -14,11 +18,30 @@ class ScanResultPage extends StatelessWidget {
     required this.type,
     this.notice,
     this.onScan,
+    this.screenshotLoader,
+    this.explanationLoader,
   });
   final PredictionResult result;
   final ScanType type;
   final String? notice;
   final VoidCallback? onScan;
+
+  /// Fetches the captured screenshot; defaults to the app's API client.
+  final ScreenshotLoader? screenshotLoader;
+
+  /// Fetches the Vietnamese explanation; defaults to the app's API client.
+  final ExplanationLoader? explanationLoader;
+
+  ScreenshotLoader? get _loader =>
+      screenshotLoader ??
+      (locator.isRegistered<GetScanScreenshotUseCase>()
+          ? locator<GetScanScreenshotUseCase>().call
+          : null);
+  ExplanationLoader? get _explanationLoader =>
+      explanationLoader ??
+      (locator.isRegistered<GetScanExplanationUseCase>()
+          ? locator<GetScanExplanationUseCase>().call
+          : null);
   void _goToScanner(BuildContext context) {
     Navigator.of(context).popUntil((route) => route.isFirst);
     onScan?.call();
@@ -37,8 +60,16 @@ class ScanResultPage extends StatelessWidget {
           ),
           PredictionResultCard(result: result),
           const SizedBox(height: 20),
+          if (type == ScanType.full) ...[
+            CapturedScreenshotCard(result: result, loader: _loader),
+            const SizedBox(height: 20),
+          ],
           BrandAnalysisCard(result: result),
           const SizedBox(height: 20),
+          if (type == ScanType.full) ...[
+            ExplanationCard(result: result, loader: _explanationLoader),
+            const SizedBox(height: 20),
+          ],
           if (type == ScanType.full && result.mode != AnalysisMode.full) ...[
             SurfaceCard(
               child: Text(

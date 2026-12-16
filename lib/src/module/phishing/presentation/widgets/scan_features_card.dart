@@ -16,12 +16,16 @@ class ScanFeaturesCard extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         for (final item in [
-          (Icons.link, 'URL Analysis', result.features.url),
-          (Icons.code, 'HTML Analysis', result.features.html),
+          (Icons.link, 'URL Analysis', result.features.url, null),
+          (Icons.code, 'HTML Analysis', result.features.html, null),
           (
             Icons.image_outlined,
             'Screenshot Analysis',
             result.features.screenshot,
+            // U-PIG v6: with HTML present the screenshot cap can be 0 (chosen on VAL).
+            result.screenshotEffect?.capLogit == 0
+                ? 'Captured, no effect'
+                : null,
           ),
         ])
           Padding(
@@ -46,7 +50,7 @@ class ScanFeaturesCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  item.$3 ? 'Available' : 'Unavailable',
+                  item.$4 ?? (item.$3 ? 'Available' : 'Unavailable'),
                   style: const TextStyle(fontSize: 12),
                 ),
               ],
@@ -81,6 +85,19 @@ class AnalysisDetailsCard extends StatelessWidget {
       ('HTML capture', result.htmlStatus),
       ('Screenshot capture', result.screenshotStatus),
       ('Crawl attempts', '${result.crawlAttempts}'),
+      if (result.textProbability case final p?)
+        (
+          result.features.html ? 'URL+HTML alone' : 'URL alone',
+          '${_percent(p)} phishing'
+              '${result.textThreshold == null ? '' : ' (threshold ${_percent(result.textThreshold!)})'}',
+        ),
+      if (result.screenshotEffect case final effect?) ...[
+        ('Screenshot effect', _effectText(effect)),
+        (
+          'Screenshot-only opinion',
+          '${_percent(effect.imageOnlyProbability)} phishing (explanation only, not added to the decision)',
+        ),
+      ],
     ];
     return SurfaceCard(
       child: Column(
@@ -125,5 +142,17 @@ class AnalysisDetailsCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  static String _percent(double p) => '${(p * 100).toStringAsFixed(1)}%';
+
+  static String _effectText(ScreenshotEffect effect) {
+    if (effect.capLogit == 0) {
+      return 'None: the screenshot cannot change the decision when HTML is available (cap 0, chosen on validation data)';
+    }
+    final sign = effect.adjustmentLogit >= 0 ? '+' : '';
+    return '$sign${effect.adjustmentLogit.toStringAsFixed(2)} logit '
+        '(limit ±${effect.capLogit.toStringAsFixed(1)})'
+        '${effect.changedLabel ? ', changed the label' : ', label unchanged'}';
   }
 }

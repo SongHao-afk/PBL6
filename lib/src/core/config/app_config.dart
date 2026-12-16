@@ -2,9 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 abstract final class AppConfig {
-  static const configuredUrl = String.fromEnvironment('APP_API_BASE_URL');
-  // Development only: defines are embedded in the binary. Never ship production secrets.
-  static const apiKey = String.fromEnvironment('APP_API_KEY');
+  // Bundled configuration is loaded before Dio is created.
+  static String get apiKey => (_env('APP_API_KEY') ?? '').trim();
   static const pollInterval = Duration(
     milliseconds: int.fromEnvironment(
       'APP_POLL_INTERVAL_MS',
@@ -30,56 +29,10 @@ abstract final class AppConfig {
     throw const FormatException('APP_ALLOW_HTTP must be true or false.');
   }
 
-  static int get defaultPort {
-    final port = int.tryParse(_env('APP_API_PORT') ?? '8000');
-    if (port == null || port < 1 || port > 65535) {
-      throw const FormatException('APP_API_PORT must be between 1 and 65535.');
-    }
-    return port;
-  }
-
   static String get baseUrl {
-    final value = configuredUrl.isNotEmpty
-        ? configuredUrl
-        : _env('APP_API_BASE_URL');
-    if (value != null && value.trim().isNotEmpty) {
-      return validateBaseUrl(value);
-    }
-    return validateBaseUrl(
-      defaultTargetPlatform == TargetPlatform.android && !kIsWeb
-          ? 'http://10.0.2.2:$defaultPort'
-          : 'http://127.0.0.1:$defaultPort',
-    );
-  }
-
-  /// The editor accepts a bare IP, IP:port, or a complete server origin.
-  static String normalizeServerUrl(String input) {
-    var value = input.trim();
-    if (value.isEmpty) {
-      throw const FormatException('Enter your PC IP address or a server URL.');
-    }
-    if (!value.contains('://')) {
-      // Parse as an authority so a port is not mistaken for a URI scheme.
-      final authority = Uri.tryParse('server://$value');
-      if (authority == null || authority.host.isEmpty) {
-        throw const FormatException('Enter a valid IP address or server URL.');
-      }
-      final host = authority.host;
-      final localAddress =
-          RegExp(r'^\d+\.\d+\.\d+\.\d+$').hasMatch(host) ||
-          host == 'localhost' ||
-          host.contains(':');
-      final scheme = localAddress && allowHttp ? 'http' : 'https';
-      value = authority
-          .replace(
-            scheme: scheme,
-            port: authority.hasPort
-                ? authority.port
-                : localAddress
-                ? defaultPort
-                : null,
-          )
-          .toString();
+    final value = _env('APP_API_BASE_URL');
+    if (value == null || value.trim().isEmpty) {
+      throw const FormatException('Set APP_API_BASE_URL in .env.');
     }
     return validateBaseUrl(value);
   }

@@ -4,25 +4,23 @@ Flutter client cho FastAPI trong `../upig_phase2_resume_8epoch`. Mọi predictio
 
 Cập nhật UI 10/11/2026: Scanner chỉ chạy Full Scan, bỏ bộ chọn Quick/Full. Giao diện navy–mint, form URL gọn hơn và bố cục hai cột trên desktop. Lịch sử Quick cũ vẫn đọc được. Analyzer sạch, 37 test đạt (1 live test mặc định skip), bao gồm dark/light ở 320/390/1280 px và cỡ chữ lớn. Ảnh preview có thể tạo bằng `flutter test test/ui_responsive_test.dart --dart-define=CAPTURE_UI=true`, lưu trong `build/ui-preview/`.
 
-## Đổi IP backend qua Settings hoặc .env
+## Backend configuration from .env
 
-Kiểm tra cập nhật cấu hình: 44 test đạt, 1 live test mặc định skip; analyzer không có issue. APK debug build thành công; task release `processReleaseMainManifest` cũng đạt.
-
-Kiểm thử Android cho `APP_ALLOW_HTTP` dùng `scripts/verify_android_env.ps1 -AllCases`: đã kiểm chứng giá trị có nháy đơn/nháy kép, comment cùng dòng và `false` bằng manifest release thật; script khôi phục nguyên file .env khi kết thúc. Cờ này nhận literal `true`/`false` (có thể có dấu nháy/comment), không dùng nội suy biến cho riêng cờ HTTP.
-
-Trên Scanner, bấm nút bánh răng **Server settings** (hoặc tab Settings). Nhập IP máy chạy FastAPI, ví dụ `192.168.1.6`, rồi bấm **Save & connect**. App tự thêm `http://` và port `8000` cho IP nhập trần. Có thể nhập `192.168.1.6:9000` hoặc URL đầy đủ `https://api.example.com`. Địa chỉ được lưu trên thiết bị và giữ lại sau khi mở lại app; kết nối Dio cập nhật ngay, scan đang theo dõi dừng và trạng thái server được kiểm tra lại. **Use default server** xóa override trên máy và trở về cấu hình mặc định.
-
-Mặc định được nạp từ `flutter_pbl6/.env` trước khi tạo DI:
+Copy `.env.example` to `.env` if needed. Set the full backend origin and key in `flutter_pbl6/.env`:
 
 ```dotenv
-APP_API_BASE_URL=http://192.168.1.6:8000
-APP_API_PORT=8000
+APP_API_BASE_URL=http://103.157.205.235:1806
+APP_API_KEY=replace-with-your-backend-key
 APP_ALLOW_HTTP=true
 ```
 
-IP trên là IP LAN của PC tại lúc triển khai, có thể đổi khi chuyển mạng/DHCP. Thứ tự ưu tiên: **địa chỉ đã lưu trong Settings → APP_API_BASE_URL từ dart-define (nếu có) → .env → fallback platform**. Để đổi cấu hình mặc định cho bản cài mới, sửa .env rồi rebuild app; để đổi trên bản đang cài, dùng Settings, không cần build lại. `.env` không chứa secret; file được bundle vào app và đã nằm trong .gitignore. Sau khi clone, nếu chưa có file, chạy `Copy-Item .env.example .env`.
+`APP_API_KEY` must exactly match `API_KEY` on the running backend. Each variable needs its own line; `CORS_ORIGINS` belongs in backend configuration, never at the end of a key. An empty key omits the `X-API-Key` header for backends without key authentication.
 
-Dùng LAN hiện tại: `APP_ALLOW_HTTP=true` cho phép HTTP trong Dart và main manifest Android, kể cả bản release. Khi host backend HTTPS, đặt `APP_API_BASE_URL=https://your-api.example.com`, đổi `APP_ALLOW_HTTP=false` và rebuild; các địa chỉ HTTP lưu trước đó sẽ bị bỏ qua. Có thể chuyển URL HTTPS trực tiếp qua Settings trước khi rebuild.
+URL and key come only from this bundled file. Old addresses saved on the device and URL/key dart defines are ignored. Settings contains appearance, service status and history controls with no address editor. The full URL determines the port; `APP_API_PORT` is no longer used.
+
+Stop and run/build again after changing `.env`; hot reload does not reload initialized dotenv configuration. The local `.env` is gitignored. Bundled keys can be extracted from the app; use appropriate server authentication for distributed builds. Keys are never displayed in the UI, saved in history/preferences or logged.
+
+For an emulator use `http://10.0.2.2:8000`, a phone can use the reachable LAN/public origin, and a desktop can use `http://127.0.0.1:8000`. For HTTPS set the HTTPS origin and `APP_ALLOW_HTTP=false`. Android reads this HTTP flag at build time. `scripts/verify_android_env.ps1 -AllCases` checks manifest flag parsing and restores the env file afterwards.
 
 ## Cấu trúc
 
@@ -34,7 +32,7 @@ lib/src/common/
   widgets/                            # responsive constraints, card, heading
 lib/src/core/
   app/                                # providers, lifecycle, navigation shell
-  config/                             # dart-define, settings store/Cubit
+  config/                             # dotenv config, appearance store/Cubit
   di/                                 # GetIt tập trung
   network/                            # Dio, interceptor, error mapping
   router/                             # result route
@@ -66,27 +64,27 @@ cd flutter_pbl6
 flutter pub get
 
 # Android Emulator
-flutter run -d <emulator-id> --dart-define=APP_API_BASE_URL=http://10.0.2.2:8000
+flutter run -d <emulator-id>
 
 # Điện thoại Android thật: cùng Wi-Fi, thay bằng IPv4 LAN của PC
-flutter run -d <phone-id> --dart-define=APP_API_BASE_URL=http://192.168.1.10:8000
+flutter run -d <phone-id>
 
 # Windows cùng máy backend
-flutter run -d windows --dart-define=APP_API_BASE_URL=http://127.0.0.1:8000
+flutter run -d windows
 
 # Web debug: đặt CORS_ORIGINS=http://localhost:5200 trong .env backend rồi restart
-flutter run -d chrome --web-hostname localhost --web-port 5200 --dart-define=APP_API_BASE_URL=http://127.0.0.1:8000
+flutter run -d chrome --web-hostname localhost --web-port 5200
 
 # Khi deploy HTTPS: đặt APP_ALLOW_HTTP=false trong .env trước khi build
-flutter build apk --release --dart-define=APP_API_BASE_URL=https://your-api.example.com
-flutter build web --dart-define=APP_API_BASE_URL=https://your-api.example.com
+flutter build apk --release
+flutter build web
 ```
 
-LAN cần backend bind `0.0.0.0` và firewall cho phép port trong mạng tin cậy. `localhost` trên điện thoại không phải PC. Settings cho phép đổi server ở mọi chế độ build; địa chỉ đã lưu trên thiết bị được ưu tiên khi khởi động. URL server không nhận credentials/path/query/fragment.
+LAN cần backend bind `0.0.0.0` và firewall cho phép port trong mạng tin cậy. `localhost` trên điện thoại không phải PC. Backend origin is configured only through `.env`. URL server không nhận credentials/path/query/fragment.
 
 Android INTERNET permission nằm trong main manifest; main manifest lấy chính sách cleartext từ `APP_ALLOW_HTTP` trong .env khi build. iOS giữ ATS mặc định, dùng HTTPS cho API iOS. macOS có network-client entitlement. Web cần CORS đúng origin và port ở backend; không thêm Access-Control-Allow-Origin từ Flutter. Web HTTPS cần API HTTPS để tránh mixed content.
 
-API key development: thêm `--dart-define=APP_API_KEY=<development-key>` khi chạy. Chỉ gửi X-API-Key nếu khác rỗng. Không có màn hình nhập key, không lưu key vào preferences/history, không log URL/body/header. **Dart defines nằm trong binary, không bảo vệ được production secret**; không commit key. Production cần cơ chế xác thực server phù hợp trước phân phối. Dio không theo redirect để tránh chuyển header sang origin khác.
+API key: set `APP_API_KEY` in `.env` to match `API_KEY` on the backend. The app sends `X-API-Key` only when non-empty. Dio does not follow redirects to avoid forwarding the key to another origin.
 
 Thông số tùy chọn: `APP_POLL_INTERVAL_MS=2000`, `APP_SCAN_TIMEOUT_SECONDS=180`; dùng giá trị dương hợp lý.
 
@@ -117,7 +115,7 @@ Kết quả kiểm tra trong phiên triển khai: format không còn thay đổi
 Test live mặc định skip; opt-in gửi URL công khai `https://example.org` và đối chiếu threshold với metadata thật:
 
 ```powershell
-flutter test test/live_backend_test.dart --dart-define=RUN_LIVE_UPIG=true --dart-define=LIVE_API_URL=http://127.0.0.1:8000 --reporter expanded
+flutter test test/live_backend_test.dart --dart-define=RUN_LIVE_UPIG=true --reporter expanded
 ```
 
 Đã chạy live tại workspace với checkpoint epoch 8, CUDA:

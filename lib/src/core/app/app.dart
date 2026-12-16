@@ -80,15 +80,6 @@ class _AppShellState extends State<_AppShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => MultiBlocListener(
     listeners: [
-      BlocListener<SettingsCubit, SettingsState>(
-        listenWhen: (a, b) =>
-            a.baseUrl != b.baseUrl ||
-            (a.saving && !b.saving && b.notice != null),
-        listener: (context, _) {
-          context.read<ScanCubit>().stop();
-          context.read<ServerStatusCubit>().refresh();
-        },
-      ),
       BlocListener<ScanCubit, ScanState>(
         listenWhen: (a, b) =>
             a.phase != b.phase && b.phase == ScanPhase.success,

@@ -24,7 +24,7 @@ abstract final class ApiException {
         case 401:
           return const ScanFailure(
             FailureKind.authentication,
-            'API key missing or invalid. Check your development configuration.',
+            'The service could not authenticate this request. Check the app configuration and try again.',
           );
         case 404:
           return const ScanFailure(

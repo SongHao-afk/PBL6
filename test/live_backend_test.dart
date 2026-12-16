@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_pbl6/src/core/config/app_config.dart';
 import 'package:flutter_pbl6/src/core/network/dio_client.dart';
 import 'package:flutter_pbl6/src/module/phishing/data/api/phishing_api.dart';
 import 'package:flutter_pbl6/src/module/phishing/data/datasource/phishing_remote_data_source.dart';
@@ -7,14 +8,13 @@ import 'package:flutter_pbl6/src/module/phishing/domain/entity/scan_job.dart';
 
 // Opt in only. This uses real weights and visits example.org on the backend.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   const live = bool.fromEnvironment('RUN_LIVE_UPIG');
   test(
     'real checkpoint: health, model, Quick Scan and Full Scan',
     () async {
-      const url = String.fromEnvironment(
-        'LIVE_API_URL',
-        defaultValue: 'http://127.0.0.1:8017',
-      );
+      await AppConfig.load();
+      final url = AppConfig.baseUrl;
       final dio = createDio(url);
       addTearDown(() => dio.close(force: true));
       final repo = PhishingRepositoryImpl(

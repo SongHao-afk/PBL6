@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppTheme {
-  static const mint = Color(0xFF79E8C7);
+  static const mint = Color(0xFF5EEAD4);
   static const danger = Color(0xFFFF7E89);
   static const safe = Color(0xFF60DBB1);
   static ThemeData get dark => _build(Brightness.dark);
@@ -10,11 +10,11 @@ abstract final class AppTheme {
     final dark = brightness == Brightness.dark;
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: const Color(0xFF247C68),
+          seedColor: const Color(0xFF0D9488),
           brightness: brightness,
         ).copyWith(
-          primary: dark ? mint : const Color(0xFF176B56),
-          surface: dark ? const Color(0xFF121F2C) : Colors.white,
+          primary: dark ? mint : const Color(0xFF087F75),
+          surface: dark ? const Color(0xFF142536) : Colors.white,
           onSurfaceVariant: dark
               ? const Color(0xFFA4B4C4)
               : const Color(0xFF526572),
@@ -25,8 +25,8 @@ abstract final class AppTheme {
       colorScheme: scheme,
       brightness: brightness,
       scaffoldBackgroundColor: dark
-          ? const Color(0xFF0A121C)
-          : const Color(0xFFF2F7F6),
+          ? const Color(0xFF0B1622)
+          : const Color(0xFFF0F5F8),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -42,7 +42,7 @@ abstract final class AppTheme {
           ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: dark ? const Color(0xFF0B1620) : const Color(0xFFF1F6F4),
+        fillColor: dark ? const Color(0xFF0D1C2A) : const Color(0xFFF0F5F8),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -78,6 +78,8 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         height: 72,
         backgroundColor: scheme.surface,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
         indicatorColor: scheme.primary.withValues(alpha: .12),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(

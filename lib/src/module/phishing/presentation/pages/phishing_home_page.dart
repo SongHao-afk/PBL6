@@ -16,180 +16,183 @@ class PhishingHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(.8, -.9),
-          radius: 1.2,
-          colors: [scheme.primary.withValues(alpha: .055), Colors.transparent],
-        ),
-      ),
-      child: PageContent(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 24, 22, 28),
-          children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 16,
-              runSpacing: 12,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+    return PageContent(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 28),
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: scheme.primary,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.shield_outlined,
+                  color: scheme.onPrimary,
+                  size: 25,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            scheme.primary,
-                            Color.lerp(scheme.primary, scheme.secondary, .45)!,
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(
-                        Icons.security_rounded,
-                        color: scheme.onPrimary,
-                        size: 25,
+                    Text(
+                      'U-PIG',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
                       ),
                     ),
-                    const SizedBox(width: 11),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'U-PIG',
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.5,
-                              ),
-                        ),
-                        Text(
-                          'LINK SECURITY',
-                          style: TextStyle(
-                            fontSize: 8,
-                            letterSpacing: 2.1,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      'LINK PROTECTION',
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 9,
+                        letterSpacing: 1.8,
+                      ),
                     ),
                   ],
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+              ),
+              IconButton.filledTonal(
+                tooltip: 'App settings',
+                onPressed: onOpenSettings,
+                icon: const Icon(Icons.tune_rounded, size: 21),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF163248), Color(0xFF0B202D)],
+              ),
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: const Color(0xFF2A535D)),
+            ),
+            child: Stack(
+              children: [
+                const Positioned(
+                  right: -16,
+                  top: -4,
+                  child: Icon(
+                    Icons.security_rounded,
+                    size: 130,
+                    color: Color(0x142DD4BF),
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Flexible(child: ServerStatusIndicator()),
-                    const SizedBox(width: 6),
-                    IconButton.filledTonal(
-                      tooltip: 'Server settings',
-                      onPressed: onOpenSettings,
-                      icon: const Icon(Icons.settings_outlined, size: 20),
+                    const Text(
+                      'THINK BEFORE YOU CLICK',
+                      style: TextStyle(
+                        color: Color(0xFF67E8D1),
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.6,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Check a website',
+                      style: Theme.of(context).textTheme.headlineLarge
+                          ?.copyWith(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -.9,
+                          ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Spot suspicious links with a closer look at the website behind them.',
+                      style: TextStyle(
+                        color: Color(0xFFBDD0DD),
+                        fontSize: 13,
+                        height: 1.6,
+                      ),
                     ),
                   ],
                 ),
               ],
             ),
-            const SizedBox(height: 32),
-            Text(
-              'BROWSE WITH CONFIDENCE',
-              style: TextStyle(
-                color: scheme.primary,
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 2,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Check a website',
-              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                fontSize: 34,
-                height: 1.15,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -1.1,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'A closer look at the links you trust.',
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.6,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 26),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final scanner = Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const UrlInputCard(),
-                    BlocBuilder<ScanCubit, ScanState>(
-                      buildWhen: (a, b) =>
-                          a.phase != b.phase ||
-                          a.error != b.error ||
-                          a.scanId != b.scanId,
-                      builder: (context, state) => AnimatedSize(
-                        duration: const Duration(milliseconds: 180),
-                        alignment: Alignment.topCenter,
-                        child: state.busy
-                            ? Padding(
-                                padding: const EdgeInsets.only(top: 18),
-                                child: ScanningProgressCard(
-                                  state: state,
-                                  onStop: context.read<ScanCubit>().stop,
-                                ),
-                              )
-                            : state.phase == ScanPhase.failure
-                            ? Padding(
-                                padding: const EdgeInsets.only(top: 18),
-                                child: ScanErrorView(
-                                  message: state.error ?? 'Unable to scan.',
-                                  onRetry: () =>
-                                      context.read<ScanCubit>().retry(),
-                                ),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
+          ),
+          const SizedBox(height: 14),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: ServerStatusIndicator(),
+          ),
+          const SizedBox(height: 14),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final scanner = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const UrlInputCard(),
+                  BlocBuilder<ScanCubit, ScanState>(
+                    buildWhen: (a, b) =>
+                        a.phase != b.phase ||
+                        a.error != b.error ||
+                        a.scanId != b.scanId,
+                    builder: (context, state) => AnimatedSize(
+                      duration: const Duration(milliseconds: 180),
+                      alignment: Alignment.topCenter,
+                      child: state.busy
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 18),
+                              child: ScanningProgressCard(
+                                state: state,
+                                onStop: context.read<ScanCubit>().stop,
+                              ),
+                            )
+                          : state.phase == ScanPhase.failure
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 18),
+                              child: ScanErrorView(
+                                message: state.error ?? 'Unable to scan.',
+                                onRetry: () =>
+                                    context.read<ScanCubit>().retry(),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
                     ),
-                  ],
-                );
-                if (constraints.maxWidth >= 760) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 6, child: scanner),
-                      const SizedBox(width: 24),
-                      const Expanded(flex: 4, child: AnalysisOverview()),
-                    ],
-                  );
-                }
-                return Column(
+                  ),
+                ],
+              );
+              const overview = SurfaceCard(child: AnalysisOverview());
+              if (constraints.maxWidth >= 760)
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    scanner,
-                    const SizedBox(height: 28),
-                    const AnalysisOverview(),
+                    Expanded(flex: 6, child: scanner),
+                    const SizedBox(width: 20),
+                    const Expanded(flex: 4, child: overview),
                   ],
                 );
-              },
+              return Column(
+                children: [scanner, const SizedBox(height: 22), overview],
+              );
+            },
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'AI analysis adds context. Always use your own judgment.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: scheme.onSurfaceVariant,
+              fontSize: 11,
+              height: 1.6,
             ),
-            const SizedBox(height: 26),
-            Text(
-              'An extra layer of awareness.\nAI predictions are not a guarantee of safety.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11,
-                height: 1.7,
-                color: scheme.onSurfaceVariant.withValues(alpha: .8),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

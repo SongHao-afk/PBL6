@@ -134,7 +134,12 @@ void main() {
         ),
       );
       expect(find.text('Shopee'), findsOneWidget);
-      expect(find.text('Có dấu hiệu mạo danh'), findsOneWidget);
+      expect(find.text('Không phải tên miền chính thức'), findsNothing);
+      expect(find.text('Có dấu hiệu mạo danh'), findsNothing);
+      expect(
+        find.textContaining('không thuộc danh sách chính thức'),
+        findsNothing,
+      );
       await tester.ensureVisible(find.text('Xem nguồn xác minh'));
       await tester.tap(find.text('Xem nguồn xác minh'));
       await tester.pumpAndSettle();
@@ -274,7 +279,7 @@ void main() {
   });
 
   testWidgets(
-    'nonofficial lookup shows original reasoning without contradicting template',
+    'nonofficial lookup keeps brand facts but hides the lookup reasoning',
     (tester) async {
       const reasoning =
           'Trang whatsapp-verify.blogspot.com tự nhận diện bằng thương hiệu WhatsApp nhưng sử dụng tên miền blogspot.com, không thuộc hệ thống tên miền chính thức của WhatsApp.';
@@ -297,14 +302,48 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Không phải tên miền chính thức'), findsOneWidget);
-      expect(find.text(reasoning), findsOneWidget);
+      expect(find.text('Không phải tên miền chính thức'), findsNothing);
+      expect(find.text(reasoning), findsNothing);
+      expect(find.text('Căn cứ từ dịch vụ tra cứu'), findsNothing);
       expect(find.textContaining('chưa đủ căn cứ'), findsNothing);
       expect(find.text('whatsapp.com'), findsOneWidget);
       expect(find.text('Tên gọi khác: WhatsApp Messenger'), findsOneWidget);
-      expect(find.text('Căn cứ từ dịch vụ tra cứu'), findsOneWidget);
-      // The original reasoning must be visible before expanding sources.
       expect(find.byType(ExpansionTile), findsOneWidget);
+      // Still stored with the scan, only not shown.
+      expect(result.brandAnalysis!.reasoning, reasoning);
+    },
+  );
+
+  testWidgets(
+    'suspected impersonation shows brand facts without a verdict line',
+    (tester) async {
+      const reasoning =
+          'Trang web sử dụng tên thương hiệu Roblox nhưng roblox.com.ss không phải tên miền chính thức roblox.com.';
+      final json = branded('SUSPECTED_IMPERSONATION');
+      json['brand_analysis'] = <String, dynamic>{
+        ...json['brand_analysis'] as Map<String, dynamic>,
+        'brand_name': 'Roblox',
+        'is_official_site': false,
+        'registered_domain': 'roblox.com.ss',
+        'reasoning': reasoning,
+        'official_domains': ['roblox.com'],
+      };
+      final result = PredictionResponseDto.fromJson(json).toEntity();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: BrandAnalysisCard(result: result),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Không phải tên miền chính thức'), findsNothing);
+      expect(find.text('Có dấu hiệu mạo danh'), findsNothing);
+      expect(find.text('Căn cứ từ dịch vụ tra cứu'), findsNothing);
+      expect(find.text(reasoning), findsNothing);
+      expect(find.text('Tên miền đăng ký: roblox.com.ss'), findsOneWidget);
+      expect(find.text('roblox.com'), findsOneWidget);
     },
   );
 }

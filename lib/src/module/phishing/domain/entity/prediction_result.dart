@@ -39,6 +39,28 @@ class UsedFeatures {
   final bool screenshot;
 }
 
+/// U-PIG v6 only: how far the screenshot moved the URL+HTML decision.
+class ScreenshotEffect {
+  const ScreenshotEffect({
+    required this.adjustmentLogit,
+    required this.capLogit,
+    required this.changedLabel,
+    required this.imageOnlyProbability,
+    this.imageOnlyThreshold,
+  });
+
+  /// Logit added by the screenshot, always within +-capLogit.
+  final double adjustmentLogit;
+
+  /// 0 means the screenshot cannot change the decision.
+  final double capLogit;
+  final bool changedLabel;
+
+  /// The screenshot CNN's own opinion. Shown for explanation; not added to the decision.
+  final double imageOnlyProbability;
+  final double? imageOnlyThreshold;
+}
+
 class PredictionResult {
   const PredictionResult({
     required this.url,
@@ -55,6 +77,11 @@ class PredictionResult {
     this.crawlAttempts = 0,
     this.warning,
     this.brandAnalysis,
+    this.textProbability,
+    this.textThreshold,
+    this.screenshotEffect,
+    this.screenshotUrl,
+    this.explanationUrl,
   });
   final String url;
   final PredictionLabel label;
@@ -70,4 +97,17 @@ class PredictionResult {
   final int crawlAttempts;
   final String? warning;
   final BrandAnalysis? brandAnalysis;
+
+  /// U-PIG v6 only: probability from URL (+HTML) alone, and its threshold.
+  final double? textProbability;
+  final double? textThreshold;
+  final ScreenshotEffect? screenshotEffect;
+
+  /// Server path of the screenshot captured during a Full Scan, e.g.
+  /// `/api/v1/scans/<id>/screenshot`. The server keeps it for about an hour.
+  final String? screenshotUrl;
+
+  /// Server path of the Vietnamese explanation, e.g. `/api/v1/scans/<id>/explanation`. Present when
+  /// the scan asked for it and the server has a RAG service; ready about 30-60 s after the scan.
+  final String? explanationUrl;
 }

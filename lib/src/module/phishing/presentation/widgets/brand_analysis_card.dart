@@ -10,7 +10,6 @@ class BrandAnalysisCard extends StatelessWidget {
   final PredictionResult result;
 
   String _title(String status) => switch (status) {
-    'SUSPECTED_IMPERSONATION' => 'Có dấu hiệu mạo danh',
     'OFFICIAL_DOMAIN' => 'Tên miền chính thức',
     'BRAND_IDENTIFIED' => 'Đã nhận diện thương hiệu',
     'UNKNOWN' => 'Chưa xác định được thương hiệu',
@@ -22,11 +21,9 @@ class BrandAnalysisCard extends StatelessWidget {
         ? 'Phishing'
         : 'BENIGN';
     return switch (status) {
-      'SUSPECTED_IMPERSONATION' =>
-        'Website có dấu hiệu sử dụng nhận diện thương hiệu nhưng tên miền không thuộc danh sách chính thức được xác minh.',
       'OFFICIAL_DOMAIN' =>
         'Dịch vụ tra cứu xác nhận tên miền thuộc thương hiệu. Không có căn cứ kết luận mạo danh thương hiệu qua tên miền. Kết quả $decision của U-PIG được giữ nguyên.',
-      'BRAND_IDENTIFIED' =>
+      'BRAND_IDENTIFIED' || 'SUSPECTED_IMPERSONATION' =>
         'Thông tin thương hiệu do dịch vụ tra cứu cung cấp.',
       'UNKNOWN' =>
         'Dịch vụ chưa xác định được thương hiệu liên quan đến website này.',
@@ -104,10 +101,13 @@ class BrandAnalysisCard extends StatelessWidget {
         brand?.isOfficialSite == true &&
         brand?.domainInOfficialList == false &&
         status != 'OFFICIAL_DOMAIN';
-    final title = officialOpinion
+    // No headline saying the domain is not official: the lookup's list of
+    // official domains is often incomplete (self-hosted projects, resellers).
+    final String? title = officialOpinion
         ? 'Dịch vụ tra cứu cho là chính thức'
-        : status == 'BRAND_IDENTIFIED' && nonOfficial
-        ? 'Không phải tên miền chính thức'
+        : status == 'SUSPECTED_IMPERSONATION' ||
+              (status == 'BRAND_IDENTIFIED' && nonOfficial)
+        ? null
         : _title(status);
     return SurfaceCard(
       child: Column(
@@ -141,21 +141,17 @@ class BrandAnalysisCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
           ],
-          Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: status == 'SUSPECTED_IMPERSONATION' || nonOfficial
-                  ? theme.colorScheme.error
-                  : theme.colorScheme.primary,
+          if (title != null) ...[
+            Text(
+              title,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
+          ],
           if (officialOpinion)
             const Text('Chưa khớp danh sách tên miền chính thức'),
-          if (nonOfficial && status == 'SUSPECTED_IMPERSONATION') ...[
-            const SizedBox(height: 8),
-            const Text('Không phải tên miền chính thức'),
-          ],
           if (unavailable ||
               status == 'OFFICIAL_DOMAIN' ||
               brand?.reasoning == null)
@@ -189,15 +185,6 @@ class BrandAnalysisCard extends StatelessWidget {
                 Text('Tên miền chính thức', style: theme.textTheme.labelLarge),
                 for (final domain in brand.officialDomains)
                   SelectableText(domain),
-              ],
-              if (brand.reasoning != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  'Căn cứ từ dịch vụ tra cứu',
-                  style: theme.textTheme.labelLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(brand.reasoning!, style: const TextStyle(height: 1.5)),
               ],
             ],
             if (brand != null && brand.sources.isNotEmpty)

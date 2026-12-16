@@ -64,7 +64,7 @@ class _UrlInputCardState extends State<UrlInputCard> {
       final error = state.url.isEmpty ? null : UrlValidator.error(state.url);
       final canScan = !state.busy && state.url.isNotEmpty && error == null;
       return Container(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -77,7 +77,7 @@ class _UrlInputCardState extends State<UrlInputCard> {
               ),
             ],
           ),
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(color: scheme.primary.withValues(alpha: .18)),
           boxShadow: [
             BoxShadow(
@@ -117,7 +117,7 @@ class _UrlInputCardState extends State<UrlInputCard> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'One link. Every available signal.',
+                        'URL, page content and visual clues.',
                         style: TextStyle(
                           fontSize: 12,
                           height: 1.5,
@@ -129,7 +129,7 @@ class _UrlInputCardState extends State<UrlInputCard> {
                 ),
               ],
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 20),
             Text(
               'WEBSITE ADDRESS',
               style: TextStyle(
@@ -269,7 +269,7 @@ class _UrlInputCardState extends State<UrlInputCard> {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'Analyzed on your server. Never opened in the app.',
+                    'Analyzed by U-PIG. Results saved on this device.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 10,

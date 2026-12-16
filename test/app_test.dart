@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_pbl6/src/core/app/app.dart';
@@ -10,37 +11,37 @@ import 'scan_cubit_test.dart' show TestApi;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() async {
+    dotenv.loadFromString(
+      envString:
+          'APP_API_BASE_URL=https://api.example.org\nAPP_API_KEY=widget-test-secret\nAPP_ALLOW_HTTP=false',
+    );
     SharedPreferences.setMockInitialValues({});
     await configureDependencies();
     await locator.unregister<PhishingRepository>();
     locator.registerSingleton<PhishingRepository>(TestApi());
   });
   tearDown(() => locator.reset());
-  testWidgets(
-    'scanner settings shortcut opens editable server IP and saves it',
-    (tester) async {
-      await tester.pumpWidget(const UPigApp());
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Server settings'));
-      await tester.pumpAndSettle();
-      final input = find.byKey(const ValueKey('server-address-input'));
-      expect(input, findsOneWidget);
-      await tester.ensureVisible(input);
-      await tester.pumpAndSettle();
-      await tester.enterText(input, '192.168.1.33');
-      final save = find.text('Save & connect');
-      await tester.ensureVisible(save);
-      await tester.pumpAndSettle();
-      await tester.tap(save);
-      await tester.pumpAndSettle();
-      expect(
-        (await SharedPreferences.getInstance()).getString('upig.server'),
-        'http://192.168.1.33:8000',
-      );
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-    },
-  );
+  testWidgets('settings shows service status without a server or key editor', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const UPigApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('App settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Protection service'), findsOneWidget);
+    expect(find.byKey(const ValueKey('server-address-input')), findsNothing);
+    expect(find.byType(TextField).hitTestable(), findsNothing);
+    expect(find.text('Save & connect'), findsNothing);
+    expect(find.text('Use default server'), findsNothing);
+    expect(find.textContaining('widget-test-secret'), findsNothing);
+    final refresh = find.text('Check connection');
+    await Scrollable.ensureVisible(tester.element(refresh), alignment: .5);
+    await tester.pumpAndSettle();
+    await tester.tap(refresh);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('history and offstage tabs fit a short landscape viewport', (
     tester,
   ) async {
@@ -60,7 +61,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
-  test('settings persist theme and reject invalid server URLs', () async {
+  test('settings persist appearance', () async {
     final settings = locator<SettingsCubit>();
     await settings.setTheme(ThemeMode.light);
     expect(settings.state.theme, ThemeMode.light);
@@ -68,10 +69,6 @@ void main() {
       (await SharedPreferences.getInstance()).getString('upig.theme'),
       'light',
     );
-    await settings.setServerUrl('ftp://example.com');
-    expect(settings.state.error, isNotNull);
-    await settings.setServerUrl('http://192.168.1.2:8000/');
-    expect(settings.state.baseUrl, 'http://192.168.1.2:8000');
     await settings.close();
   });
   testWidgets('one app navigates scanner history and settings at phone width', (
@@ -90,7 +87,7 @@ void main() {
     expect(find.text('Your scans start here'), findsOneWidget);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Server Connection'), findsOneWidget);
+    expect(find.text('Protection service'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

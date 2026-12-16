@@ -53,7 +53,7 @@ class ScanHistoryPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    const Text('Stored locally. Yours to review or remove.'),
+                    const Text('Your past checks, all in one place.'),
                     const SizedBox(height: 20),
                     TextField(
                       onChanged: cubit.search,
@@ -73,6 +73,7 @@ class ScanHistoryPage extends StatelessWidget {
                               ('Benign', PredictionLabel.benign),
                             ])
                           ChoiceChip(
+                            showCheckmark: false,
                             label: Text(label),
                             selected: state.filter == value,
                             onSelected: (_) => cubit.filter(value),

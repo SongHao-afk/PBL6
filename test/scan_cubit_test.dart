@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_pbl6/src/module/phishing/cubit/scan_cubit.dart';
 import 'package:flutter_pbl6/src/module/phishing/cubit/scan_state.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_pbl6/src/module/phishing/data/model/prediction_response_
 import 'package:flutter_pbl6/src/module/phishing/data/model/scan_job_dto.dart';
 import 'package:flutter_pbl6/src/module/phishing/domain/entity/prediction_result.dart';
 import 'package:flutter_pbl6/src/module/phishing/domain/entity/scan_failure.dart';
+import 'package:flutter_pbl6/src/module/phishing/domain/entity/scan_explanation.dart';
 import 'package:flutter_pbl6/src/module/phishing/domain/entity/scan_history_item.dart';
 import 'package:flutter_pbl6/src/module/phishing/domain/entity/scan_job.dart';
 import 'package:flutter_pbl6/src/module/phishing/domain/entity/server_status.dart';
@@ -47,6 +49,15 @@ class TestApi implements PhishingRepository {
       jobJson(statuses.length > 1 ? statuses.removeAt(0) : statuses.single),
     ).toEntity();
   }
+
+  Uint8List? shot;
+  @override
+  Future<Uint8List> screenshot(String path) async =>
+      shot ?? (throw StateError('No screenshot'));
+
+  @override
+  Future<ScanExplanation> explanation(String path) async =>
+      throw StateError('No explanation');
 
   @override
   Future<ServerStatus> health() async =>

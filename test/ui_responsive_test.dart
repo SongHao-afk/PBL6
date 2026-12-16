@@ -52,21 +52,11 @@ void main() {
         expect(tester.takeException(), isNull);
 
         if (capture) {
-          await tester.runAsync(() async {
-            final boundary =
-                boundaryKey.currentContext!.findRenderObject()!
-                    as RenderRepaintBoundary;
-            final image = await boundary.toImage(pixelRatio: 2);
-            final bytes = await image.toByteData(
-              format: ui.ImageByteFormat.png,
-            );
-            final directory = Directory('build/ui-preview');
-            await directory.create(recursive: true);
-            await File(
-              '${directory.path}/scanner-${width.toInt()}-$theme.png',
-            ).writeAsBytes(bytes!.buffer.asUint8List());
-            image.dispose();
-          });
+          await capturePage(
+            tester,
+            boundaryKey,
+            'scanner-${width.toInt()}-$theme',
+          );
         }
 
         // Exercise long URL input and a larger accessibility text size as well.
@@ -78,8 +68,51 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        await tester.tap(find.text('Settings').hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.text('Protection service'), findsOneWidget);
+        expect(find.byType(TextField).hitTestable(), findsNothing);
+        expect(tester.takeException(), isNull);
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+        await tester.pumpAndSettle();
+        if (capture) {
+          await capturePage(
+            tester,
+            boundaryKey,
+            'settings-${width.toInt()}-$theme',
+          );
+        }
+        await tester.tap(find.text('History').hitTestable());
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        if (capture) {
+          await capturePage(
+            tester,
+            boundaryKey,
+            'history-${width.toInt()}-$theme',
+          );
+        }
         await tester.pumpWidget(const SizedBox());
       });
     }
   }
+}
+
+Future<void> capturePage(
+  WidgetTester tester,
+  GlobalKey key,
+  String name,
+) async {
+  await tester.runAsync(() async {
+    final boundary =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await boundary.toImage(pixelRatio: 2);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    final directory = Directory('build/ui-preview');
+    await directory.create(recursive: true);
+    await File(
+      '${directory.path}/$name.png',
+    ).writeAsBytes(bytes!.buffer.asUint8List());
+    image.dispose();
+  });
 }

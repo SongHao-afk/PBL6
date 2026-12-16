@@ -70,6 +70,8 @@ void main() {
         'GET /api/v1/model',
       ]);
       expect(requests.first.data, {'url': 'https://example.com'});
+      // Full Scans also ask for the XAI and the Vietnamese explanation.
+      expect(requests[1].data, {'url': 'https://example.com', 'explain': true});
       expect(
         requests.every((e) => e.headers['X-API-Key'] == 'test-only'),
         isTrue,

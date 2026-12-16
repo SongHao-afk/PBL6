@@ -23,24 +23,14 @@ final locator = GetIt.instance;
 Future<void> configureDependencies() async {
   await AppConfig.load();
   final preferences = await SharedPreferences.getInstance();
-  var baseUrl = AppConfig.baseUrl;
-  // The address entered on this device wins over the bundled default.
-  try {
-    final saved = preferences.getString('upig.server');
-    if (saved != null) baseUrl = AppConfig.validateBaseUrl(saved);
-  } on FormatException {
-    /* Ignore obsolete/invalid saved configuration and use the env default. */
-  }
   // Fail before runApp so main's configuration error screen can handle it.
-  baseUrl = AppConfig.validateBaseUrl(baseUrl);
+  final baseUrl = AppConfig.baseUrl;
   locator.registerSingleton<SharedPreferences>(preferences);
   locator.registerLazySingleton<Dio>(
     () => createDio(baseUrl),
     dispose: (dio) => dio.close(force: true),
   );
-  locator.registerLazySingleton<SettingsStore>(
-    () => SettingsStore(locator(), locator()),
-  );
+  locator.registerLazySingleton<SettingsStore>(() => SettingsStore(locator()));
   locator.registerLazySingleton<PhishingApi>(() => PhishingApi(locator()));
   locator.registerLazySingleton<PhishingRemoteDataSource>(
     () => PhishingRemoteDataSource(locator()),
@@ -56,6 +46,8 @@ Future<void> configureDependencies() async {
   );
   locator.registerLazySingleton(() => StartScanUseCase(locator()));
   locator.registerLazySingleton(() => GetScanStatusUseCase(locator()));
+  locator.registerLazySingleton(() => GetScanScreenshotUseCase(locator()));
+  locator.registerLazySingleton(() => GetScanExplanationUseCase(locator()));
   locator.registerLazySingleton(() => CheckServerHealthUseCase(locator()));
   locator.registerLazySingleton(() => GetModelInfoUseCase(locator()));
   locator.registerLazySingleton(() => GetScanHistoryUseCase(locator()));

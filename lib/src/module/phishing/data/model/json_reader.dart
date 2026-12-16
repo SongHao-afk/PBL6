@@ -34,6 +34,16 @@ abstract final class JsonReader {
     return value.toDouble();
   }
 
+  static double? optionalProbability(Object? value) =>
+      value == null ? null : probability(value);
+
+  static double finite(Object? value) {
+    if (value is! num || !value.isFinite) {
+      throw const FormatException('Expected a finite number.');
+    }
+    return value.toDouble();
+  }
+
   static DateTime? date(Object? value) =>
       value == null ? null : DateTime.tryParse(string(value));
 }
